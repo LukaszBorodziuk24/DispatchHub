@@ -2,4 +2,11 @@
   <Folder Name="/src/">
     <Project Path="src/DispatchHub.Api/DispatchHub.Api.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Shipments/">
+    <Project Path="src/Modules/Shipments/Shipments.Application/Shipments.Application.csproj" />
+    <Project Path="src/Modules/Shipments/Shipments.Domain/Shipments.Domain.csproj" />
+    <Project Path="src/Modules/Shipments/Shipments.Infrastructure/Shipments.Infrastructure.csproj" />
+    <Project Path="src/Modules/Shipments/Shipments.Presentation/Shipments.Presentation.csproj" />
+  </Folder>
 </Solution>
