@@ -67,3 +67,26 @@ Database data is preserved between container restarts and recreations using a na
 Database credentials are stored locally in the `.env` file,
 which is excluded from version control. The `.env.example`
 file provides a template for the required configuration.
+
+
+## Running Tests
+
+The solution contains separate xUnit projects for unit and integration tests.
+
+To run all tests, execute the following command from the root directory of the repository:
+
+```bash
+dotnet test
+```
+
+To run only unit tests:
+
+```bash
+dotnet test tests/Modules/Shipments/Shipments.UnitTests
+```
+
+To run only integration tests:
+
+```bash
+dotnet test tests/Modules/Shipments/Shipments.IntegrationTests
+```

@@ -12,4 +12,10 @@
     <Project Path="src/Modules/Shipments/Shipments.Infrastructure/Shipments.Infrastructure.csproj" />
     <Project Path="src/Modules/Shipments/Shipments.Presentation/Shipments.Presentation.csproj" />
   </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Modules/" />
+  <Folder Name="/tests/Modules/Shipments/">
+    <Project Path="tests/Modules/Shipments/Shipments.IntegrationTests/Shipments.IntegrationTests.csproj" />
+    <Project Path="tests/Modules/Shipments/Shipments.UnitTests/Shipments.UnitTests.csproj" />
+  </Folder>
 </Solution>
