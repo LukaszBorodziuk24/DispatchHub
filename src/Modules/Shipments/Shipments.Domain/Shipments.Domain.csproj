@@ -6,4 +6,9 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <Folder Include="Shipments\Events\" />
+      <Folder Include="Shipments\Exceptions\" />
+    </ItemGroup>
+
 </Project>
