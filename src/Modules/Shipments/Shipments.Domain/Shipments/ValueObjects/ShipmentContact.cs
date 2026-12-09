@@ -26,6 +26,11 @@ public sealed record ShipmentContact
         Address = address;
     }
 
+    private ShipmentContact()
+    {
+        
+    }
+
     private static void ValidatePhoneNumber(string phoneNumber)
     {
         if (phoneNumber.Length != PhoneNumberLength || !phoneNumber.All(char.IsAsciiDigit))

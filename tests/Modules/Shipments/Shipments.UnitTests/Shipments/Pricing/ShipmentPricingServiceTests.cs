@@ -1,4 +1,3 @@
-using Shipments.Domain.Shipments;
 using Shipments.Domain.Shipments.Enums;
 using Shipments.Domain.Shipments.Pricing;
 using Shipments.Domain.Shipments.ValueObjects;
@@ -21,9 +20,11 @@ public class ShipmentPricingServiceTests
                 new ExpressPricingStrategy()
             });
 
-        var shipment = CreateShipment(deliveryType);
+        var weight = new Weight(5m);
+        var dimensions = new Dimensions(20m, 30m, 40m);
 
-        var price = service.CalculatePrice(shipment);
+        var price = service.CalculatePrice(
+            deliveryType, weight, dimensions);
 
         Assert.Equal(expectedPrice, price.Amount);
     }
@@ -37,10 +38,12 @@ public class ShipmentPricingServiceTests
                 new StandardPricingStrategy()
             });
 
-        var shipment = CreateShipment(DeliveryType.Express);
+        var weight = new Weight(5m);
+        var dimensions = new Dimensions(20m, 30m, 40m);
 
-        Assert.Throws<InvalidOperationException>(
-            () => service.CalculatePrice(shipment));
+        Assert.Throws<InvalidOperationException>(() =>
+            service.CalculatePrice(
+                DeliveryType.Express, weight, dimensions));
     }
 
     [Fact]
@@ -53,29 +56,11 @@ public class ShipmentPricingServiceTests
                 new StandardPricingStrategy()
             });
 
-        var shipment = CreateShipment(DeliveryType.Standard);
+        var weight = new Weight(5m);
+        var dimensions = new Dimensions(20m, 30m, 40m);
 
-        Assert.Throws<InvalidOperationException>(
-            () => service.CalculatePrice(shipment));
-    }
-
-    private static Shipment CreateShipment(DeliveryType deliveryType)
-    {
-        var address = new Address(
-            "Testowa", "10", null, "Warszawa", "00-001");
-
-        var sender = new ShipmentContact(
-            "Jan", "Kowalski", "123456789", address);
-
-        var recipient = new ShipmentContact(
-            "Adam", "Nowak", "987654321", address);
-
-        return new Shipment(
-            Guid.NewGuid(),
-            sender,
-            recipient,
-            new Weight(5m),
-            new Dimensions(20m, 30m, 40m),
-            deliveryType);
+        Assert.Throws<InvalidOperationException>(() =>
+            service.CalculatePrice(
+                DeliveryType.Standard, weight, dimensions));
     }
 }

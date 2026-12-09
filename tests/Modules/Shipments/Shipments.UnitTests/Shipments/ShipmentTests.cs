@@ -23,7 +23,9 @@ public class ShipmentTests
             CreateContact(),
             new Weight(5),
             new Dimensions(10, 20, 30),
-            DeliveryType.Standard);
+            DeliveryType.Standard,
+            new TrackingNumber("DH123456789012"),
+            new Money(20m));
     }
 
     [Fact]
@@ -41,9 +43,12 @@ public class ShipmentTests
         var weight = new Weight(5);
         var dimensions = new Dimensions(10, 20, 30);
         var deliveryType = DeliveryType.Standard;
+        var trackingNumber = new TrackingNumber("DH123456789012");
+        var price = new Money(20m);
 
         var shipment = new Shipment(
-            id, sender, recipient, weight, dimensions, deliveryType);
+            id, sender, recipient, weight, dimensions,
+            deliveryType, trackingNumber, price);
 
         Assert.Equal(id, shipment.Id);
         Assert.Equal(sender, shipment.Sender);
@@ -51,6 +56,8 @@ public class ShipmentTests
         Assert.Equal(weight, shipment.Weight);
         Assert.Equal(dimensions, shipment.Dimensions);
         Assert.Equal(deliveryType, shipment.DeliveryType);
+        Assert.Equal(trackingNumber, shipment.TrackingNumber);
+        Assert.Equal(price, shipment.Price);
     }
 
     [Fact]
@@ -71,7 +78,9 @@ public class ShipmentTests
                 CreateContact(),
                 new Weight(5),
                 new Dimensions(10, 20, 30),
-                DeliveryType.Standard));
+                DeliveryType.Standard,
+                new TrackingNumber("DH123456789012"),
+                new Money(20m)));
     }
 
     [Fact]
@@ -84,7 +93,9 @@ public class ShipmentTests
                 CreateContact(),
                 new Weight(5),
                 new Dimensions(10, 20, 30),
-                (DeliveryType)999));
+                (DeliveryType)999,
+                new TrackingNumber("DH123456789012"),
+                new Money(20m)));
     }
 
     [Fact]
@@ -97,7 +108,9 @@ public class ShipmentTests
                 CreateContact(),
                 new Weight(5),
                 new Dimensions(10, 20, 30),
-                DeliveryType.Standard));
+                DeliveryType.Standard,
+                new TrackingNumber("DH123456789012"),
+                new Money(20m)));
     }
 
     [Fact]
@@ -110,7 +123,9 @@ public class ShipmentTests
                 null!,
                 new Weight(5),
                 new Dimensions(10, 20, 30),
-                DeliveryType.Standard));
+                DeliveryType.Standard,
+                new TrackingNumber("DH123456789012"),
+                new Money(20m)));
     }
 
     [Fact]
@@ -123,7 +138,9 @@ public class ShipmentTests
                 CreateContact(),
                 null!,
                 new Dimensions(10, 20, 30),
-                DeliveryType.Standard));
+                DeliveryType.Standard,
+                new TrackingNumber("DH123456789012"),
+                new Money(20m)));
     }
 
     [Fact]
@@ -136,7 +153,39 @@ public class ShipmentTests
                 CreateContact(),
                 new Weight(5),
                 null!,
-                DeliveryType.Standard));
+                DeliveryType.Standard,
+                new TrackingNumber("DH123456789012"),
+                new Money(20m)));
+    }
+
+    [Fact]
+    public void Constructor_WithNullTrackingNumber_ShouldThrowException()
+    {
+        Assert.Throws<ArgumentNullException>(() =>
+            new Shipment(
+                Guid.NewGuid(),
+                CreateContact(),
+                CreateContact(),
+                new Weight(5),
+                new Dimensions(10, 20, 30),
+                DeliveryType.Standard,
+                null!,
+                new Money(20m)));
+    }
+
+    [Fact]
+    public void Constructor_WithNullPrice_ShouldThrowException()
+    {
+        Assert.Throws<ArgumentNullException>(() =>
+            new Shipment(
+                Guid.NewGuid(),
+                CreateContact(),
+                CreateContact(),
+                new Weight(5),
+                new Dimensions(10, 20, 30),
+                DeliveryType.Standard,
+                new TrackingNumber("DH123456789012"),
+                null!));
     }
 
     [Fact]

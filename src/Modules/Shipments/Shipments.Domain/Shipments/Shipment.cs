@@ -12,10 +12,12 @@ public class Shipment
     public Dimensions Dimensions { get; private set; }
     public DeliveryType  DeliveryType { get; private set; }
     public Status Status { get; private set; }
+    public TrackingNumber TrackingNumber { get; private set; }
+    public Money Price { get; private set; }
 
 
     public Shipment(Guid id, ShipmentContact sender, ShipmentContact recipient, Weight weight, Dimensions dimensions,
-        DeliveryType deliveryType)
+        DeliveryType deliveryType, TrackingNumber trackingNumber,  Money price)
     {
         if (id == Guid.Empty)
         {
@@ -25,6 +27,9 @@ public class Shipment
         ArgumentNullException.ThrowIfNull(recipient);
         ArgumentNullException.ThrowIfNull(dimensions);
         ArgumentNullException.ThrowIfNull(weight);
+        ArgumentNullException.ThrowIfNull(trackingNumber);
+        ArgumentNullException.ThrowIfNull(price);
+        
         if (!Enum.IsDefined(deliveryType))
         {
             throw new ArgumentException("Invalid delivery type.");
@@ -38,6 +43,11 @@ public class Shipment
         Dimensions = dimensions;
         DeliveryType = deliveryType;
         Status = Status.Created;
+        TrackingNumber = trackingNumber;
+        Price = price;
+    }
+    private Shipment()
+    {
     }
     
     

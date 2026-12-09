@@ -1,0 +1,46 @@
+using FluentValidation;
+using Shipments.Application.Shipments.Abstractions;
+using Shipments.Application.Shipments.Mappings;
+using Shipments.Domain.Shipments;
+using Shipments.Domain.Shipments.Pricing;
+using Shipments.Domain.Shipments.ValueObjects;
+
+namespace Shipments.Application.Shipments.Commands.CreateShipment;
+
+public sealed class CreateShipmentCommandHandler(
+    IShipmentRepository repository,
+    ITrackingNumberGenerator trackingNumberGenerator,
+    ShipmentPricingService pricingService,
+    IValidator<CreateShipmentCommand> validator
+    )
+{
+    public async Task<CreateShipmentResult> HandleAsync(
+        CreateShipmentCommand command,
+        CancellationToken cancellationToken)
+    {
+        
+        await validator.ValidateAndThrowAsync(command,  cancellationToken);
+        
+        var shipmentId = Guid.NewGuid();
+        var weight = new Weight(command.Weight);
+        var dimensions = new Dimensions(command.Length, command.Width, command.Height);
+        var sender = ShipmentContactMapper.Map(command.Sender);
+        var recipient = ShipmentContactMapper.Map(command.Recipient);
+        var deliveryType = command.DeliveryType;
+        var trackingNumber = trackingNumberGenerator.Generate();
+        var price = pricingService.CalculatePrice(deliveryType, weight, dimensions);
+        
+        var shipment = new Shipment(shipmentId, sender, recipient, 
+            weight, dimensions, deliveryType, trackingNumber, price);
+
+        await repository.AddAsync(shipment, cancellationToken);
+        
+        return new CreateShipmentResult(
+            shipment.Id,
+            shipment.TrackingNumber.Value,
+            shipment.Price.Amount,
+            shipment.Price.Currency);
+
+
+    }
+}

@@ -1,20 +1,24 @@
+using Shipments.Domain.Shipments.Enums;
 using Shipments.Domain.Shipments.ValueObjects;
 
 namespace Shipments.Domain.Shipments.Pricing;
 
 public class ShipmentPricingService(IEnumerable<IPricingStrategy> pricingStrategies)
 {
-    public Money CalculatePrice(Shipment shipment)
+    public Money CalculatePrice(
+        DeliveryType deliveryType,
+        Weight weight,
+        Dimensions dimensions)
     {
         var priceStrategy = pricingStrategies.SingleOrDefault(
-            s => s.DeliveryType == shipment.DeliveryType);
+            s => s.DeliveryType == deliveryType);
         if (priceStrategy is null)
         {
             throw new InvalidOperationException(
-                $"The delivery type {shipment.DeliveryType} is not supported.");
+                $"The delivery type {deliveryType} is not supported.");
         }
         
-        return priceStrategy.Calculate(shipment.Weight, shipment.Dimensions);
+        return priceStrategy.Calculate(weight, dimensions);
         
     }
 }

@@ -1,17 +1,32 @@
+using DispatchHub.Api.ExceptionHandlers;
+using Scalar.AspNetCore;
+using Shipments.Application;
+using Shipments.Infrastructure;
+using Shipments.Presentation;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddControllers()
+    .AddShipmentsPresentation();
 builder.Services.AddOpenApi();
 
-var app = builder.Build();
+var connectionString = builder.Configuration
+                           .GetConnectionString("DefaultConnection")
+                       ?? throw new InvalidOperationException(
+                           "Database connection string is missing.");
 
-// Configure the HTTP request pipeline.
+builder.Services.AddShipmentsApplication();
+builder.Services.AddShipmentsInfrastructure(connectionString);
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
+builder.Services.AddProblemDetails();
+var app = builder.Build();
+app.UseExceptionHandler();
+await app.Services.MigrateShipmentsDatabaseAsync();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
