@@ -20,6 +20,7 @@ public static class DependencyInjection
 
         services.AddScoped<IShipmentRepository, ShipmentRepository>();
         services.AddScoped<ITrackingNumberGenerator, TrackingNumberGenerator>();
+        services.AddScoped<IShipmentReadRepository, ShipmentReadRepository>();
 
         return services;
     }
