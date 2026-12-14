@@ -5,6 +5,9 @@
   <Folder Name="/src/">
     <Project Path="src/DispatchHub.Api/DispatchHub.Api.csproj" />
   </Folder>
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/BuildingBlocks.Application/BuildingBlocks.Application.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/" />
   <Folder Name="/src/Modules/Shipments/">
     <Project Path="src/Modules/Shipments/Shipments.Application/Shipments.Application.csproj" />

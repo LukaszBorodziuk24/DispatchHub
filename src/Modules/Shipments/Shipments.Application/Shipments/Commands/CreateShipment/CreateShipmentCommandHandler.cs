@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Messaging;
 using FluentValidation;
 using Shipments.Application.Shipments.Abstractions;
 using Shipments.Application.Shipments.Mappings;
@@ -12,7 +13,7 @@ public sealed class CreateShipmentCommandHandler(
     ITrackingNumberGenerator trackingNumberGenerator,
     ShipmentPricingService pricingService,
     IValidator<CreateShipmentCommand> validator
-    )
+    ) : IRequestHandler<CreateShipmentCommand, CreateShipmentResult>
 {
     public async Task<CreateShipmentResult> HandleAsync(
         CreateShipmentCommand command,

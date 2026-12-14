@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Messaging;
 using FluentValidation;
 using Shipments.Application.Shipments.Abstractions;
 
@@ -5,7 +6,7 @@ namespace Shipments.Application.Shipments.Queries.GetShipmentById;
 
 public sealed class GetShipmentByIdQueryHandler(
     IShipmentReadRepository repository, 
-    IValidator<GetShipmentByIdQuery> validator)
+    IValidator<GetShipmentByIdQuery> validator) : IRequestHandler<GetShipmentByIdQuery, GetShipmentByIdResult?>
 {
     public async Task<GetShipmentByIdResult?> HandleAsync(GetShipmentByIdQuery query, CancellationToken cancellationToken)
     {
