@@ -1,3 +1,4 @@
+using BuildingBlocks.Infrastructure;
 using DispatchHub.Api.ExceptionHandlers;
 using Scalar.AspNetCore;
 using Shipments.Application;
@@ -19,6 +20,7 @@ builder.Services.AddShipmentsApplication();
 builder.Services.AddShipmentsInfrastructure(connectionString);
 builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 builder.Services.AddProblemDetails();
+builder.Services.AddBuildingBlocksInfrastructure();
 var app = builder.Build();
 app.UseExceptionHandler();
 await app.Services.MigrateShipmentsDatabaseAsync();

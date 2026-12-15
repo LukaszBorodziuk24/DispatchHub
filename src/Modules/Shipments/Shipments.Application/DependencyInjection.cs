@@ -1,3 +1,5 @@
+using BuildingBlocks.Application.Messaging;
+using BuildingBlocks.Application.Results;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Shipments.Application.Shipments.Commands.CreateShipment;
@@ -32,6 +34,13 @@ public static class DependencyInjection
 
         services.AddScoped<IPricingStrategy, StandardPricingStrategy>();
         services.AddScoped<IPricingStrategy, ExpressPricingStrategy>();
+        
+        services
+            .AddScoped<IRequestHandler<CreateShipmentCommand, Result<CreateShipmentResult>>, CreateShipmentCommandHandler>();
+        services
+            .AddScoped<IRequestHandler<GetShipmentByIdQuery, Result<GetShipmentByIdResult>>, GetShipmentByIdQueryHandler>();
+        services
+            .AddScoped<IRequestHandler<GetShipmentsQuery, Result<GetShipmentsQueryResult>>, GetShipmentsQueryHandler>();
 
         return services;
     }

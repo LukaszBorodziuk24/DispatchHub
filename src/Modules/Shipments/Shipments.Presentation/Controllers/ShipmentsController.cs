@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Messaging;
 using Microsoft.AspNetCore.Mvc;
 using Shipments.Application.Shipments.Commands.CreateShipment;
 using Shipments.Application.Shipments.Queries.GetShipmentById;
@@ -9,17 +10,14 @@ namespace Shipments.Presentation.Controllers;
 [ApiController]
 [Route("shipments")]
 public sealed class ShipmentsController(
-    CreateShipmentCommandHandler createHandler,
-    GetShipmentByIdQueryHandler getByIdHandler,
-    GetShipmentsQueryHandler getHandler) : ControllerBase
+    IMediator mediator) : ControllerBase
 {
     [HttpPost]
     public async Task<IActionResult> CreateShipment(
         [FromBody] CreateShipmentCommand command,
         CancellationToken cancellationToken)
     {
-        var result = await createHandler.HandleAsync(
-            command, cancellationToken);
+        var result = await mediator.SendAsync(command, cancellationToken);
         if (result.IsFailure)
             return result.ToActionResult();
 
@@ -33,8 +31,7 @@ public sealed class ShipmentsController(
     {
         var query = new GetShipmentByIdQuery(id);
 
-        var result = await getByIdHandler.HandleAsync(
-            query, cancellationToken);
+        var result = await mediator.SendAsync(query, cancellationToken);
         if (result.IsFailure)
             return result.ToActionResult();
 
@@ -46,8 +43,7 @@ public sealed class ShipmentsController(
         [FromQuery] GetShipmentsQuery query,
         CancellationToken cancellationToken)
     {
-        var result = await getHandler.HandleAsync(
-            query, cancellationToken);
+        var result = await mediator.SendAsync(query, cancellationToken);
         if (result.IsFailure)
             return result.ToActionResult();
 

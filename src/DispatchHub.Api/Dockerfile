@@ -12,6 +12,8 @@ COPY ["src/Modules/Shipments/Shipments.Domain/Shipments.Domain.csproj", "src/Mod
 COPY ["src/Modules/Shipments/Shipments.Application/Shipments.Application.csproj", "src/Modules/Shipments/Shipments.Application/"]
 COPY ["src/Modules/Shipments/Shipments.Presentation/Shipments.Presentation.csproj", "src/Modules/Shipments/Shipments.Presentation/"]
 COPY ["src/Modules/Shipments/Shipments.Infrastructure/Shipments.Infrastructure.csproj", "src/Modules/Shipments/Shipments.Infrastructure/"]
+COPY ["src/BuildingBlocks/BuildingBlocks.Application/BuildingBlocks.Application.csproj", "src/BuildingBlocks/BuildingBlocks.Application/"]
+COPY ["src/BuildingBlocks/BuildingBlocks.Infrastructure/BuildingBlocks.Infrastructure.csproj", "src/BuildingBlocks/BuildingBlocks.Infrastructure/"]
 RUN dotnet restore "src/DispatchHub.Api/DispatchHub.Api.csproj"
 COPY . .
 WORKDIR "/src/src/DispatchHub.Api"
