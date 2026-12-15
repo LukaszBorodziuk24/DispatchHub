@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Shipments.Application.Shipments.Commands.CreateShipment;
 using Shipments.Application.Shipments.Queries.GetShipmentById;
 using Shipments.Application.Shipments.Queries.GetShipments;
+using Shipments.Presentation.Extensions;
 
 namespace Shipments.Presentation.Controllers;
 
@@ -19,8 +20,10 @@ public sealed class ShipmentsController(
     {
         var result = await createHandler.HandleAsync(
             command, cancellationToken);
+        if (result.IsFailure)
+            return result.ToActionResult();
 
-        return Created($"/shipments/{result.Id}", result);
+        return Created($"/shipments/{result.Value.Id}", result.Value);
     }
 
     [HttpGet("{id:guid}")]
@@ -32,11 +35,10 @@ public sealed class ShipmentsController(
 
         var result = await getByIdHandler.HandleAsync(
             query, cancellationToken);
+        if (result.IsFailure)
+            return result.ToActionResult();
 
-        if (result is null)
-            return NotFound();
-
-        return Ok(result);
+        return Ok(result.Value);
     }
 
     [HttpGet]
@@ -46,7 +48,9 @@ public sealed class ShipmentsController(
     {
         var result = await getHandler.HandleAsync(
             query, cancellationToken);
+        if (result.IsFailure)
+            return result.ToActionResult();
 
-        return Ok(result);
+        return Ok(result.Value);
     }
 }

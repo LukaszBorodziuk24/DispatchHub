@@ -22,6 +22,7 @@
     <ItemGroup>
       <ProjectReference Include="..\..\..\..\src\Modules\Shipments\Shipments.Application\Shipments.Application.csproj" />
       <ProjectReference Include="..\..\..\..\src\Modules\Shipments\Shipments.Domain\Shipments.Domain.csproj" />
+      <ProjectReference Include="..\..\..\..\src\Modules\Shipments\Shipments.Presentation\Shipments.Presentation.csproj" />
     </ItemGroup>
 
 </Project>

@@ -1,4 +1,4 @@
-using FluentValidation;
+using BuildingBlocks.Application.Results;
 using NSubstitute;
 using Shipments.Application.Shipments.Abstractions;
 using Shipments.Application.Shipments.Commands.CreateShipment;
@@ -7,7 +7,6 @@ using Shipments.Domain.Shipments;
 using Shipments.Domain.Shipments.Enums;
 using Shipments.Domain.Shipments.Pricing;
 using Shipments.Domain.Shipments.ValueObjects;
-
 
 namespace Shipments.UnitTests.Commands.CreateShipment;
 
@@ -64,10 +63,14 @@ public class CreateShipmentCommandHandlerTests
         var result = await _handler.HandleAsync(
             CreateValidCommand(), CancellationToken.None);
 
-        Assert.NotEqual(Guid.Empty, result.Id);
-        Assert.Equal("DH123456789012", result.TrackingNumber);
-        Assert.Equal(20m, result.Price);
-        Assert.Equal("PLN", result.Currency);
+        Assert.True(result.IsSuccess);
+
+        var value = result.Value;
+
+        Assert.NotEqual(Guid.Empty, value.Id);
+        Assert.Equal("DH123456789012", value.TrackingNumber);
+        Assert.Equal(20m, value.Price);
+        Assert.Equal("PLN", value.Currency);
     }
 
     [Fact]
@@ -76,12 +79,16 @@ public class CreateShipmentCommandHandlerTests
         var result = await _handler.HandleAsync(
             CreateValidCommand(), CancellationToken.None);
 
+        Assert.True(result.IsSuccess);
+
+        var value = result.Value;
+
         await _repository.Received(1).AddAsync(
             Arg.Is<Shipment>(shipment =>
-                shipment.Id == result.Id &&
+                shipment.Id == value.Id &&
                 shipment.Status == Status.Created &&
                 shipment.Price.Amount == 20m &&
-                shipment.TrackingNumber.Value == result.TrackingNumber),
+                shipment.TrackingNumber.Value == value.TrackingNumber),
             Arg.Any<CancellationToken>());
     }
 
@@ -90,7 +97,10 @@ public class CreateShipmentCommandHandlerTests
     {
         var command = CreateValidCommand();
 
-        await _handler.HandleAsync(command, CancellationToken.None);
+        var result = await _handler.HandleAsync(
+            command, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
 
         await _repository.Received(1).AddAsync(
             Arg.Is<Shipment>(shipment =>
@@ -125,7 +135,8 @@ public class CreateShipmentCommandHandlerTests
         var result = await _handler.HandleAsync(
             command, CancellationToken.None);
 
-        Assert.Equal(expectedPrice, result.Price);
+        Assert.True(result.IsSuccess);
+        Assert.Equal(expectedPrice, result.Value.Price);
     }
 
     [Fact]
@@ -140,25 +151,37 @@ public class CreateShipmentCommandHandlerTests
         var result = await _handler.HandleAsync(
             command, CancellationToken.None);
 
-        Assert.Equal(30m, result.Price);
+        Assert.True(result.IsSuccess);
+        Assert.Equal(30m, result.Value.Price);
     }
 
     [Fact]
     public async Task HandleAsync_ShouldGenerateTrackingNumberOnce()
     {
-        await _handler.HandleAsync(
+        var result = await _handler.HandleAsync(
             CreateValidCommand(), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
 
         _trackingNumberGenerator.Received(1).Generate();
     }
 
     [Fact]
-    public async Task HandleAsync_WithInvalidCommand_ShouldThrowValidationException()
+    public async Task HandleAsync_WithInvalidCommand_ShouldReturnValidationFailure()
     {
         var command = CreateValidCommand() with { Weight = 0m };
 
-        await Assert.ThrowsAsync<ValidationException>(
-            () => _handler.HandleAsync(command, CancellationToken.None));
+        var result = await _handler.HandleAsync(
+            command, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.NotEmpty(result.Errors);
+
+        Assert.All(result.Errors, error =>
+            Assert.Equal(ErrorType.Validation, error.Type));
+
+        Assert.Contains(result.Errors, error =>
+            error.PropertyName == nameof(CreateShipmentCommand.Weight));
     }
 
     [Fact]
@@ -166,8 +189,10 @@ public class CreateShipmentCommandHandlerTests
     {
         var command = CreateValidCommand() with { Weight = 0m };
 
-        await Assert.ThrowsAsync<ValidationException>(
-            () => _handler.HandleAsync(command, CancellationToken.None));
+        var result = await _handler.HandleAsync(
+            command, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
 
         await _repository.DidNotReceive().AddAsync(
             Arg.Any<Shipment>(),
@@ -182,7 +207,10 @@ public class CreateShipmentCommandHandlerTests
         using var cancellationTokenSource = new CancellationTokenSource();
         var token = cancellationTokenSource.Token;
 
-        await _handler.HandleAsync(CreateValidCommand(), token);
+        var result = await _handler.HandleAsync(
+            CreateValidCommand(), token);
+
+        Assert.True(result.IsSuccess);
 
         await _repository.Received(1).AddAsync(
             Arg.Any<Shipment>(), token);

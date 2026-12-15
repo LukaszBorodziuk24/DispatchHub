@@ -1,4 +1,4 @@
-using FluentValidation;
+using BuildingBlocks.Application.Results;
 using NSubstitute;
 using Shipments.Application.Shipments.Abstractions;
 using Shipments.Application.Shipments.Dtos;
@@ -25,6 +25,15 @@ public sealed class GetShipmentsQueryHandlerTests
     {
         var query = new GetShipmentsQuery();
 
+        var expected = new GetShipmentsQueryResult(
+            Array.Empty<ShipmentSummaryDto>(),
+            0,
+            query.PageNumber,
+            query.PageSize);
+
+        _repository.GetAllAsync(query, CancellationToken.None)
+            .Returns(expected);
+
         await _handler.HandleAsync(query, CancellationToken.None);
 
         await _repository.Received(1)
@@ -48,16 +57,27 @@ public sealed class GetShipmentsQueryHandlerTests
         var result = await _handler.HandleAsync(
             query, CancellationToken.None);
 
-        Assert.Same(expected, result);
+        Assert.True(result.IsSuccess);
+        Assert.Empty(result.Errors);
+        Assert.Same(expected, result.Value);
     }
 
     [Fact]
-    public async Task HandleAsync_WithInvalidQuery_ShouldThrowValidationException()
+    public async Task HandleAsync_WithInvalidQuery_ShouldReturnValidationFailure()
     {
         var query = new GetShipmentsQuery(PageSize: 101);
 
-        await Assert.ThrowsAsync<ValidationException>(() =>
-            _handler.HandleAsync(query, CancellationToken.None));
+        var result = await _handler.HandleAsync(
+            query, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.NotEmpty(result.Errors);
+
+        Assert.All(result.Errors, error =>
+            Assert.Equal(ErrorType.Validation, error.Type));
+
+        Assert.Contains(result.Errors, error =>
+            error.PropertyName == nameof(GetShipmentsQuery.PageSize));
 
         await _repository.DidNotReceive()
             .GetAllAsync(

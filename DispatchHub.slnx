@@ -16,6 +16,9 @@
     <Project Path="src/Modules/Shipments/Shipments.Presentation/Shipments.Presentation.csproj" />
   </Folder>
   <Folder Name="/tests/" />
+  <Folder Name="/tests/BuildingBlocks/">
+    <Project Path="tests/BuildingBlocks/BuildingBlocks/BuildingBlocks.csproj" />
+  </Folder>
   <Folder Name="/tests/Modules/" />
   <Folder Name="/tests/Modules/Shipments/">
     <Project Path="tests/Modules/Shipments/Shipments.IntegrationTests/Shipments.IntegrationTests.csproj" />

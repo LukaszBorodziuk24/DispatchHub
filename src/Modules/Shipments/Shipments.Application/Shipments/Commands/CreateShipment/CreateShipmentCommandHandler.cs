@@ -1,6 +1,8 @@
 using BuildingBlocks.Application.Messaging;
+using BuildingBlocks.Application.Results;
 using FluentValidation;
 using Shipments.Application.Shipments.Abstractions;
+using Shipments.Application.Shipments.Extensions;
 using Shipments.Application.Shipments.Mappings;
 using Shipments.Domain.Shipments;
 using Shipments.Domain.Shipments.Pricing;
@@ -13,14 +15,16 @@ public sealed class CreateShipmentCommandHandler(
     ITrackingNumberGenerator trackingNumberGenerator,
     ShipmentPricingService pricingService,
     IValidator<CreateShipmentCommand> validator
-    ) : IRequestHandler<CreateShipmentCommand, CreateShipmentResult>
+    ) : IRequestHandler<CreateShipmentCommand, Result<CreateShipmentResult>>
 {
-    public async Task<CreateShipmentResult> HandleAsync(
+    public async Task<Result<CreateShipmentResult>> HandleAsync(
         CreateShipmentCommand command,
         CancellationToken cancellationToken)
     {
         
-        await validator.ValidateAndThrowAsync(command,  cancellationToken);
+        var validation = await validator.ValidateAsync(command, cancellationToken);
+        if (!validation.IsValid)
+            return Result<CreateShipmentResult>.Failure(validation.ToErrors());
         
         var shipmentId = Guid.NewGuid();
         var weight = new Weight(command.Weight);
@@ -36,11 +40,13 @@ public sealed class CreateShipmentCommandHandler(
 
         await repository.AddAsync(shipment, cancellationToken);
         
-        return new CreateShipmentResult(
+        var shipmentResult =  new CreateShipmentResult(
             shipment.Id,
             shipment.TrackingNumber.Value,
             shipment.Price.Amount,
             shipment.Price.Currency);
+        
+        return Result<CreateShipmentResult>.Success(shipmentResult);
 
 
     }
