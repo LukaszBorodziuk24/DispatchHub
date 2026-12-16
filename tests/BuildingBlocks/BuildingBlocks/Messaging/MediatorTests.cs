@@ -4,7 +4,7 @@ using BuildingBlocks.Infrastructure.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace BuildingBlocks.UnitTests.Messaging;
+namespace BuildingBlocks.Messaging;
 
 public sealed class MediatorTests
 {

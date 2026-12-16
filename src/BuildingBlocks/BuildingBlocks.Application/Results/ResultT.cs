@@ -1,6 +1,6 @@
 namespace BuildingBlocks.Application.Results;
 
-public sealed class Result<T> : Result
+public sealed class Result<T> : Result,  IFailureResult<Result<T>>
 {
     private readonly T? _value;
 

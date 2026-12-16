@@ -34,8 +34,7 @@ public class CreateShipmentCommandHandlerTests
         _handler = new CreateShipmentCommandHandler(
             _repository,
             _trackingNumberGenerator,
-            pricingService,
-            new CreateShipmentCommandValidator());
+            pricingService);
     }
 
     private static CreateShipmentCommand CreateValidCommand()
@@ -164,41 +163,6 @@ public class CreateShipmentCommandHandlerTests
         Assert.True(result.IsSuccess);
 
         _trackingNumberGenerator.Received(1).Generate();
-    }
-
-    [Fact]
-    public async Task HandleAsync_WithInvalidCommand_ShouldReturnValidationFailure()
-    {
-        var command = CreateValidCommand() with { Weight = 0m };
-
-        var result = await _handler.HandleAsync(
-            command, CancellationToken.None);
-
-        Assert.True(result.IsFailure);
-        Assert.NotEmpty(result.Errors);
-
-        Assert.All(result.Errors, error =>
-            Assert.Equal(ErrorType.Validation, error.Type));
-
-        Assert.Contains(result.Errors, error =>
-            error.PropertyName == nameof(CreateShipmentCommand.Weight));
-    }
-
-    [Fact]
-    public async Task HandleAsync_WithInvalidCommand_ShouldNotPersistShipment()
-    {
-        var command = CreateValidCommand() with { Weight = 0m };
-
-        var result = await _handler.HandleAsync(
-            command, CancellationToken.None);
-
-        Assert.True(result.IsFailure);
-
-        await _repository.DidNotReceive().AddAsync(
-            Arg.Any<Shipment>(),
-            Arg.Any<CancellationToken>());
-
-        _trackingNumberGenerator.DidNotReceive().Generate();
     }
 
     [Fact]

@@ -1,6 +1,4 @@
 using FluentValidation;
-using Shipments.Domain.Shipments.Enums;
-
 namespace Shipments.Application.Shipments.Queries.GetShipments;
 
 public class GetShipmentsQueryValidator :  AbstractValidator<GetShipmentsQuery>

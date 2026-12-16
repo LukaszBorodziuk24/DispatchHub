@@ -2,7 +2,6 @@ using BuildingBlocks.Application.Messaging;
 using BuildingBlocks.Application.Results;
 using FluentValidation;
 using Shipments.Application.Shipments.Abstractions;
-using Shipments.Application.Shipments.Extensions;
 using Shipments.Application.Shipments.Mappings;
 using Shipments.Domain.Shipments;
 using Shipments.Domain.Shipments.Pricing;
@@ -13,19 +12,13 @@ namespace Shipments.Application.Shipments.Commands.CreateShipment;
 public sealed class CreateShipmentCommandHandler(
     IShipmentRepository repository,
     ITrackingNumberGenerator trackingNumberGenerator,
-    ShipmentPricingService pricingService,
-    IValidator<CreateShipmentCommand> validator
+    ShipmentPricingService pricingService
     ) : IRequestHandler<CreateShipmentCommand, Result<CreateShipmentResult>>
 {
     public async Task<Result<CreateShipmentResult>> HandleAsync(
         CreateShipmentCommand command,
         CancellationToken cancellationToken)
     {
-        
-        var validation = await validator.ValidateAsync(command, cancellationToken);
-        if (!validation.IsValid)
-            return Result<CreateShipmentResult>.Failure(validation.ToErrors());
-        
         var shipmentId = Guid.NewGuid();
         var weight = new Weight(command.Weight);
         var dimensions = new Dimensions(command.Length, command.Width, command.Height);

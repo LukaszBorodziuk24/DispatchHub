@@ -16,8 +16,7 @@ public sealed class GetShipmentsQueryHandlerTests
         _repository = Substitute.For<IShipmentReadRepository>();
 
         _handler = new GetShipmentsQueryHandler(
-            _repository,
-            new GetShipmentsQueryValidator());
+            _repository);
     }
 
     [Fact]
@@ -60,28 +59,5 @@ public sealed class GetShipmentsQueryHandlerTests
         Assert.True(result.IsSuccess);
         Assert.Empty(result.Errors);
         Assert.Same(expected, result.Value);
-    }
-
-    [Fact]
-    public async Task HandleAsync_WithInvalidQuery_ShouldReturnValidationFailure()
-    {
-        var query = new GetShipmentsQuery(PageSize: 101);
-
-        var result = await _handler.HandleAsync(
-            query, CancellationToken.None);
-
-        Assert.True(result.IsFailure);
-        Assert.NotEmpty(result.Errors);
-
-        Assert.All(result.Errors, error =>
-            Assert.Equal(ErrorType.Validation, error.Type));
-
-        Assert.Contains(result.Errors, error =>
-            error.PropertyName == nameof(GetShipmentsQuery.PageSize));
-
-        await _repository.DidNotReceive()
-            .GetAllAsync(
-                Arg.Any<GetShipmentsQuery>(),
-                Arg.Any<CancellationToken>());
     }
 }

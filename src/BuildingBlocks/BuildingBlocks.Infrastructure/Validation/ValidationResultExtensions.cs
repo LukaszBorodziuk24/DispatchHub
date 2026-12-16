@@ -1,7 +1,7 @@
 using BuildingBlocks.Application.Results;
 using FluentValidation.Results;
 
-namespace Shipments.Application.Shipments.Extensions;
+namespace BuildingBlocks.Infrastructure.Validation;
 
 public static class ValidationResultExtensions
 {

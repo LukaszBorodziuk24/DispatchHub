@@ -1,7 +1,7 @@
 using BuildingBlocks.Application.Results;
 using Xunit;
 
-namespace BuildingBlocks.UnitTests.Results;
+namespace BuildingBlocks.Results;
 
 public sealed class ResultTests
 {

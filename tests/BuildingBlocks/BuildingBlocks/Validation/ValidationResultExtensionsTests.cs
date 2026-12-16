@@ -1,8 +1,8 @@
 using BuildingBlocks.Application.Results;
+using BuildingBlocks.Infrastructure.Validation;
 using FluentValidation.Results;
-using Shipments.Application.Shipments.Extensions;
 
-namespace Shipments.UnitTests.Extensions;
+namespace BuildingBlocks.Validation;
 
 public sealed class ValidationResultExtensionsTests
 {

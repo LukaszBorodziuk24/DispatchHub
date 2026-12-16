@@ -18,8 +18,7 @@ public sealed class GetShipmentByIdQueryHandlerTests
         _repository = Substitute.For<IShipmentReadRepository>();
 
         _handler = new GetShipmentByIdQueryHandler(
-            _repository,
-            new GetShipmentByIdQueryValidator());
+            _repository);
     }
 
     [Fact]
@@ -53,28 +52,7 @@ public sealed class GetShipmentByIdQueryHandlerTests
         Assert.Equal("Shipment was not found.", error.Message);
     }
 
-    [Fact]
-    public async Task HandleAsync_WithInvalidQuery_ShouldReturnValidationFailure()
-    {
-        var query = new GetShipmentByIdQuery(Guid.Empty);
 
-        var result = await _handler.HandleAsync(
-            query, CancellationToken.None);
-
-        Assert.True(result.IsFailure);
-        Assert.NotEmpty(result.Errors);
-
-        Assert.All(result.Errors, error =>
-            Assert.Equal(ErrorType.Validation, error.Type));
-
-        Assert.Contains(result.Errors, error =>
-            error.PropertyName == nameof(GetShipmentByIdQuery.Id));
-
-        await _repository.DidNotReceive()
-            .GetByIdAsync(
-                Arg.Any<GetShipmentByIdQuery>(),
-                Arg.Any<CancellationToken>());
-    }
     
     [Fact]
     public async Task HandleAsync_WhenShipmentExists_ShouldReturnSuccess()

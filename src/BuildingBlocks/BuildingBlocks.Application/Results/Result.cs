@@ -1,6 +1,6 @@
 namespace BuildingBlocks.Application.Results;
 
-public class Result
+public class Result : IFailureResult<Result>
 {
     public bool IsSuccess { get; }
     public bool IsFailure => !IsSuccess;
