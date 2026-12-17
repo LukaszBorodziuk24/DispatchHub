@@ -17,6 +17,9 @@
     <Project Path="src/Modules/Shipments/Shipments.Presentation/Shipments.Presentation.csproj" />
   </Folder>
   <Folder Name="/tests/" />
+  <Folder Name="/tests/Api/">
+    <Project Path="tests/Api/DispatchHub.Api.IntegrationTests/DispatchHub.Api.IntegrationTests.csproj" />
+  </Folder>
   <Folder Name="/tests/BuildingBlocks/">
     <Project Path="tests/BuildingBlocks/BuildingBlocks/BuildingBlocks.csproj" />
   </Folder>
